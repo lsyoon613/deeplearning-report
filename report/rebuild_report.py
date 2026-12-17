@@ -35,7 +35,7 @@ def table(d,headers,rows):
     return t
 
 d=Document(); sec=d.sections[0]; sec.top_margin=Inches(.55); sec.bottom_margin=Inches(.55); sec.left_margin=Inches(.55); sec.right_margin=Inches(.55)
-p=d.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; r=p.add_run('\ub525\ub7ec\ub2dd \uae30\ubc18 virtual screening\uc744 \uc774\uc6a9\ud55c SRD5A2 \ud6c4\ubcf4\ubb3c\uc9c8 \ubc1c\uad74'); r.bold=True; r.font.size=Pt(16); r.font.color.rgb=BLUE
+titlep=d.add_paragraph(); titlep.alignment=WD_ALIGN_PARAGRAPH.CENTER; r=titlep.add_run('\ub525\ub7ec\ub2dd \uae30\ubc18 virtual screening\uc744 \uc774\uc6a9\ud55c SRD5A2 \ud6c4\ubcf4\ubb3c\uc9c8 \ubc1c\uad74'); r.bold=True; r.font.size=Pt(16); r.font.color.rgb=BLUE
 heading(d,'\uc804\uccb4 workflow')
 outer=d.add_table(rows=1,cols=2); outer.alignment=WD_TABLE_ALIGNMENT.CENTER
 outer.cell(0,0).paragraphs[0].add_run().add_picture(str(FIG/'workflow_vertical.png'),width=Inches(1.25))
