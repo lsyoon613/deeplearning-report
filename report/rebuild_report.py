@@ -16,6 +16,7 @@ def font_runs(p,size=11,bold=False,color=None):
         if color: r.font.color.rgb=color
 def para(d,text,size=11,bold=False):
     p=d.add_paragraph(text); p.paragraph_format.space_after=Pt(4); font_runs(p,size,bold); return p
+p=para
 def heading(d,text): return para(d,text,13,True)
 def image(d,name,width):
     p=d.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
