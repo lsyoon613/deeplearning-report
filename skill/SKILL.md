@@ -13,7 +13,8 @@ Use this skill when the user asks for a report from this repository. Read `exper
 2. Use the existing files in `report/figure` exactly as supplied. Do not generate, redraw, recolor, or replace figures. Do not ask an image model to create figures.
 3. Describe docking, DeepPurpose, ADMET-AI, and REINVENT outputs as computational prioritization. Do not call a docking score an IC50, Ki, inhibition rate, clinical effect, or mechanism proof. State the NADPH-dependent mechanism caveat for finasteride.
 4. Write the Korean body in 11 pt and make normal prose sentences end in `-다.`. Use one restrained color tone. Make section headings slightly larger, bold, and make the first column of every table bold. Keep tables within page width; insert sentence-level line breaks when a long cell would overflow.
-5. Preserve the distinction between the primary target SRD5A2 and the auxiliary target AR. State that AR structures were background rationale and were not silently substituted for the 7BW1 docking receptor.
+5. The DOCX must use one Korean font consistently (`맑은 고딕`), a single blue tone for headings and captions, pale blue header-cell shading, 8–9 pt table text, and explicit column widths. Do not leave default black/unstyled tables or mixed fonts.
+6. Preserve the distinction between the primary target SRD5A2 and the auxiliary target AR. State that AR structures were background rationale and were not silently substituted for the 7BW1 docking receptor.
 
 ## Required report order
 

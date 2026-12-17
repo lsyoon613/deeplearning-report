@@ -3,16 +3,19 @@ import csv
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 
 ROOT=Path(__file__).parents[1]
 FIG=ROOT/'report'/'figure'; DATA=ROOT/'experiment'/'data'
 OUT=ROOT/'report'/'example_virtual_screening_report.docx'
 BLUE=RGBColor(31,78,121)
+PALE=RGBColor(234,243,248)
 
 def font_runs(p,size=11,bold=False,color=None):
     for r in p.runs:
-        r.font.name='Malgun Gothic'; r.font.size=Pt(size); r.bold=bold
+        r.font.name='맑은 고딕'; r._element.rPr.rFonts.set(qn('w:eastAsia'),'맑은 고딕'); r.font.size=Pt(size); r.bold=bold
         if color: r.font.color.rgb=color
 def para(d,text,size=11,bold=False):
     p=d.add_paragraph(text); p.paragraph_format.space_after=Pt(4); font_runs(p,size,bold); return p
@@ -25,14 +28,18 @@ def caption(d,text):
     p=para(d,text,9); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; font_runs(p,9,False,BLUE)
 def table(d,headers,rows):
     t=d.add_table(rows=1,cols=len(headers)); t.style='Table Grid'; t.alignment=WD_TABLE_ALIGNMENT.CENTER
+    total=Inches(7.0); widths=[total/len(headers)]*len(headers)
+    for col,w in zip(t.columns,widths): col.width=w
     for i,v in enumerate(headers):
         t.rows[0].cells[i].text=str(v)
-        for r in t.rows[0].cells[i].paragraphs[0].runs: r.bold=True; r.font.size=Pt(8)
+        c=t.rows[0].cells[i]; c.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        shd=OxmlElement('w:shd'); shd.set(qn('w:fill'),'D9EAF7'); c._tc.get_or_add_tcPr().append(shd)
+        for r in c.paragraphs[0].runs: r.font.name='맑은 고딕'; r._element.rPr.rFonts.set(qn('w:eastAsia'),'맑은 고딕'); r.bold=True; r.font.size=Pt(8)
     for row in rows:
         cells=t.add_row().cells
         for i,v in enumerate(row):
-            cells[i].text=str(v)
-            for r in cells[i].paragraphs[0].runs: r.font.size=Pt(8); r.bold=(i==0)
+            cells[i].text=str(v); cells[i].vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            for r in cells[i].paragraphs[0].runs: r.font.name='맑은 고딕'; r._element.rPr.rFonts.set(qn('w:eastAsia'),'맑은 고딕'); r.font.size=Pt(8); r.bold=(i==0)
     return t
 
 d=Document(); sec=d.sections[0]; sec.top_margin=Inches(.55); sec.bottom_margin=Inches(.55); sec.left_margin=Inches(.55); sec.right_margin=Inches(.55)
@@ -68,4 +75,17 @@ heading(d,'9. \uc5f0\uad6c \uc758\uc758\uc640 \ud55c\uacc4'); para(d,'\ubb3c\uc1
 heading(d,'10. \ucc38\uace0\ubb38\ud5cc')
 for x in (ROOT/'experiment/references.txt').read_text(encoding='utf-8').splitlines():
     if x.strip(): para(d,x)
+
+for par in d.paragraphs:
+    for run in par.runs:
+        run.font.name='맑은 고딕'; run._element.rPr.rFonts.set(qn('w:eastAsia'),'맑은 고딕')
+for tbl in d.tables:
+    for row_i,row in enumerate(tbl.rows):
+        for cell_i,cell in enumerate(row.cells):
+            cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            for par in cell.paragraphs:
+                for run in par.runs:
+                    run.font.name='맑은 고딕'; run._element.rPr.rFonts.set(qn('w:eastAsia'),'맑은 고딕'); run.font.size=Pt(8); run.bold=(cell_i==0 or row_i==0)
+            if row_i==0:
+                shd=OxmlElement('w:shd'); shd.set(qn('w:fill'),'D9EAF7'); cell._tc.get_or_add_tcPr().append(shd)
 d.save(OUT)
