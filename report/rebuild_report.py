@@ -28,7 +28,7 @@ def caption(d,text):
     p=para(d,text,9); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; font_runs(p,9,False,BLUE)
 def table(d,headers,rows):
     t=d.add_table(rows=1,cols=len(headers)); t.style='Table Grid'; t.alignment=WD_TABLE_ALIGNMENT.CENTER
-    total=Inches(7.0); widths=[total/len(headers)]*len(headers)
+    widths=[10000//len(headers)]*len(headers)
     for col,w in zip(t.columns,widths): col.width=w
     for i,v in enumerate(headers):
         t.rows[0].cells[i].text=str(v)
