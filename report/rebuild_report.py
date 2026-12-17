@@ -1,0 +1,70 @@
+from pathlib import Path
+import csv
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+
+ROOT=Path(__file__).parents[1]
+FIG=ROOT/'report'/'figure'; DATA=ROOT/'experiment'/'data'
+OUT=ROOT/'report'/'example_virtual_screening_report.docx'
+BLUE=RGBColor(31,78,121)
+
+def font_runs(p,size=11,bold=False,color=None):
+    for r in p.runs:
+        r.font.name='Malgun Gothic'; r.font.size=Pt(size); r.bold=bold
+        if color: r.font.color.rgb=color
+def para(d,text,size=11,bold=False):
+    p=d.add_paragraph(text); p.paragraph_format.space_after=Pt(4); font_runs(p,size,bold); return p
+def heading(d,text): return para(d,text,13,True)
+def image(d,name,width):
+    p=d.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(str(FIG/name),width=Inches(width))
+def caption(d,text):
+    p=para(d,text,9); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; font_runs(p,9,False,BLUE)
+def table(d,headers,rows):
+    t=d.add_table(rows=1,cols=len(headers)); t.style='Table Grid'; t.alignment=WD_TABLE_ALIGNMENT.CENTER
+    for i,v in enumerate(headers):
+        t.rows[0].cells[i].text=str(v)
+        for r in t.rows[0].cells[i].paragraphs[0].runs: r.bold=True; r.font.size=Pt(8)
+    for row in rows:
+        cells=t.add_row().cells
+        for i,v in enumerate(row):
+            cells[i].text=str(v)
+            for r in cells[i].paragraphs[0].runs: r.font.size=Pt(8); r.bold=(i==0)
+    return t
+
+d=Document(); sec=d.sections[0]; sec.top_margin=Inches(.55); sec.bottom_margin=Inches(.55); sec.left_margin=Inches(.55); sec.right_margin=Inches(.55)
+p=d.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; r=p.add_run('\ub525\ub7ec\ub2dd \uae30\ubc18 virtual screening\uc744 \uc774\uc6a9\ud55c SRD5A2 \ud6c4\ubcf4\ubb3c\uc9c8 \ubc1c\uad74'); r.bold=True; r.font.size=Pt(16); r.font.color.rgb=BLUE
+heading(d,'\uc804\uccb4 workflow')
+outer=d.add_table(rows=1,cols=2); outer.alignment=WD_TABLE_ALIGNMENT.CENTER
+outer.cell(0,0).paragraphs[0].add_run().add_picture(str(FIG/'workflow_vertical.png'),width=Inches(1.25))
+flow=outer.cell(0,1).add_table(rows=1,cols=2); flow.style='Table Grid'
+for i,v in enumerate(['\ub2e8\uacc4','\uc794\uc5ec \uaddc\ubaa8']): flow.rows[0].cells[i].text=v
+for a,b in [('ChEMBL-37','2,897,819'),('RDKit/Ro5/\ubb3c\uc131','2,292,579 (79.1%)'),('\ub3c5\uc131','38,669 (1.69%)'),('\uc57d\ub3d9\ud559','27,025 (69.9%)'),('\ud45c\uc801 \ud65c\uc131','9,920 (36.7%)'),('\uad6c\uc870 \ub2e4\uc591\uc131','200 (2.02%)'),('1\ucc28 \ub3c4\ud0b9 \uc120\ubcc4','40 (20.0%)'),('REINVENT\u00b7\uc2a4\ud06c\ub9ac\ub2dd','45 (11.3%)'),('2\ucc28 \ub3c4\ud0b9\u00b7\ud1b5\ud569','85'),('\ucd5c\uc885 \uc120\uc815','40 (47.1%)')]:
+    c=flow.add_row().cells; c[0].text=a; c[1].text=b
+para(d,'RDKit\uc73c\ub85c \ubb3c\ub9ac\ud654\ud559 \uc815\ubcf4\ub97c, ADMET-AI\ub85c \ub3c5\uc131\uacfc \uc57d\ub3d9\ud559 \uc815\ubcf4\ub97c, DeepPurpose\ub85c SRD5A2\uc640 AR \ud45c\uc801 \ud65c\uc131 \uc608\uce21\uac12\uc744 \uacc4\uc0b0\ud588\ub2e4.')
+
+heading(d,'1. \uc9c8\ud658 \ubc0f \ud45c\uc801 \uc120\uc815'); para(d,'\ud0c8\ubaa8\ub294 \uc548\ub4dc\ub85c\uac90 \uc2e0\ud638\uc640 \uad00\ub828\ub418\ubbc0\ub85c SRD5A2\ub97c \uc8fc \ud45c\uc801, AR\uc744 \ubcf4\uc870 \ud45c\uc801\uc73c\ub85c \uc120\uc815\ud588\ub2e4. SRD5A2\ub294 testosterone\uc744 DHT\ub85c \uc804\ud658\ud558\ub294 \ud6a8\uc18c\uc774\uace0 human \uad6c\uc870 7BW1\uc744 \uc0ac\uc6a9\ud560 \uc218 \uc788\ub2e4. AR\uc740 DHT\uc640 \uc548\ub4dc\ub85c\uac90 \uc2e0\ud638\ub97c \uc870\uc808\ud558\ub294 \uc218\uc6a9\uccb4\ub2e4.')
+table(d,['\uc9c8\ud658','\ub2e8\ubc31\uc9c8','\ubcd1\ub9ac \uae30\uc804','\uae30\ub300\ud6a8\uacfc','PDB'],[['\ud0c8\ubaa8','SRD5A2','testosterone\u2192DHT \uc804\ud658','\uc5b5\uc81c','7BW1'],['\ud0c8\ubaa8','AR','DHT/\uc548\ub4dc\ub85c\uac90 \uc2e0\ud638 \uc804\ub2ec','\ud56d\uac08\u00b7\uc2e0\ud638 \uc5b5\uc81c','2AMA, 2AM9, 1Z95']])
+
+heading(d,'2. \ubb3c\uc131 \uae30\ubc18 \uc2a4\ud06c\ub9ac\ub2dd'); para(d,'Lipinski Ro5\ub294 \ubd84\uc790\ub7c9 500 \uc774\ud558, cLogP 5 \uc774\ud558, HBD 5 \uc774\ud558, HBA 10 \uc774\ud558\ub97c \uc758\ubbf8\ud558\uba70 \uc704\ubc18 \ud56d\ubaa9\uc774 1\uac1c \uc774\ud558\uc778 \ud654\ud569\ubb3c\uc744 \uc720\uc9c0\ud588\ub2e4.')
+table(d,['\ubb3c\uc131 \ud56d\ubaa9','\uc758\ubbf8','\ucef7\uc624\ud504','percentile','\ud1b5\uacfc \uc218'],[['\ubd84\uc790\ub7c9','\ubd84\uc790 \ud06c\uae30','\u2264500','Ro5','2,502,041'],['cLogP','\uc9c0\uc6a9\uc131','\u22645','Ro5','2,502,041'],['HBD','\uc218\uc18c\uacb0\ud569 \uc8fc\uac1c','\u22645','Ro5','2,502,041'],['HBA','\uc218\uc18c\uacb0\ud569 \ubc1b\uac1c','\u226410','Ro5','2,502,041'],['Rotatable bonds','\uad6c\uc870 \uc720\uc5f0\uc131','\u226410','95%','2,395,708'],['Formal charge','\uc804\ud558 \uc0c1\ud0dc','\u22121~+1','99.9%','2,500,299'],['Heavy atoms','\ube44\uc218\uc18c \uc6d0\uc790 \uc218','10~45','98.9%','2,474,276'],['TPSA','\uadf9\uc131 \ud45c\uba74\uc801','\u2264140 \u00c5\u00b2','95%','2,381,258'],['\ucd5c\uc885 \ud544\ud130 \ud1b5\uacfc','\uc804\uccb4 \uae30\uc900','\ubaa8\ub450 \ud1b5\uacfc','-','2,292,579']])
+
+heading(d,'3. \ub3c5\uc131 \uc608\uce21 \uae30\ubc18 \uc2a4\ud06c\ub9ac\ub2dd'); para(d,'ADMET-AI\uc758 11\uac1c \ub3c5\uc131 \ud56d\ubaa9\uc744 \ud3c9\uac00\ud558\uace0 \ubaa8\ub4e0 \uc608\uce21\uac12\uc774 0.5 \ubbf8\ub9cc\uc778 \ud6c4\ubcf4\ub97c \uc720\uc9c0\ud588\ub2e4. \uc2b9\uc778\uc57d\ubb3c percentile 99 \uae30\uc900\uacfc\ub3c4 \ube44\uad50\ud588\ub2e4.'); p(d,'\ub3c5\uc131 \uc2a4\ud06c\ub9ac\ub2dd \ud6c4 \ucd5c\uc885 \ud6c4\ubcf4\ub294 '); p(d,'38,669\uac1c',11,True); para(d,'\ub85c, \uc9c1\uc804 \ub2e8\uacc4 \ub300\ube44 1.69%\ub2e4.'); image(d,'toxicity_distributions_structure_filtered.png',6.1); caption(d,'\uadf8\ub9bc 1. \ub3c5\uc131 \ud544\ud130 \uc804 \ubd84\ud3ec\ub2e4.')
+
+heading(d,'4. \uc57d\ub3d9\ud559 \uc608\uce21 \uae30\ubc18 \uc2a4\ud06c\ub9ac\ub2dd'); para(d,'\uc6a9\ud574\ub3c4\u00b7\ud761\uc218\u00b7\ud22c\uacfc\ub294 \ud558\uc704 5%, CYP\uc640 clearance\ub294 \uc0c1\uc704 5%, \ubc18\uac10\uae30\ub294 p01~p99 \ubc94\uc704 \ubc16\uc744 \uc81c\uac70\ud588\ub2e4. \uc8fc\uc694 cutoff\ub294 Solubility \u22124.389662, Bioavailability 0.382638, HIA 0.185411, PAMPA 0.014983, Caco-2 \u22126.439328, CYP1A2 0.316362, CYP2C19 0.474264, CYP2C9 0.195501, CYP2D6 0.289488, CYP3A4 0.383758, hepatocyte clearance 93.455828, microsome clearance 71.844228\ub2e4.'); p(d,'\uc57d\ub3d9\ud559 \uc2a4\ud06c\ub9ac\ub2dd \ud6c4 \ucd5c\uc885 \ud6c4\ubcf4\ub294 '); p(d,'27,025\uac1c',11,True); para(d,'\ub85c, \uc9c1\uc804 \ub2e8\uacc4 \ub300\ube44 69.9%\ub2e4.'); image(d,'admet_final_candidates_distributions.png',6.1); caption(d,'\uadf8\ub9bc 2. \uc57d\ub3d9\ud559 \ubc0f \ub300\uc0ac \uc608\uce21 \ubd84\ud3ec\ub2e4.')
+
+heading(d,'5. \ud45c\uc801 \ud65c\uc131 \uc608\uce21 \ubc0f \ud6c4\ubcf4 \uc120\uc815'); para(d,'ProfhEX\ub294 SRD5A2 \ud45c\uc801 \uc9c0\uc815\uc774 \ubd88\uac00\ub2a5\ud574 \uc801\uc6a9\ud558\uc9c0 \ubabb\ud588\ub2e4. DeepPurpose MPNN_CNN_BindingDB_IC50\ub85c 27,025\uac1c SMILES\uc640 SRD5A2(P31213), AR(P10275) \uc11c\uc5f4\uc744 \uc785\ub825\ud588\ub2e4. 60/60 percentile \uae30\uc900 9,920\uac1c\ub97c \ud0d0\uc0c9 \ud6c4\ubcf4\ub85c \uc815\uc758\ud558\uace0 7:3 \uac00\uc911\ud569\uc73c\ub85c \uc6b0\uc120\uc21c\uc704\ub97c \uacc4\uc0b0\ud588\ub2e4.')
+side=d.add_table(rows=1,cols=2); side.cell(0,0).paragraphs[0].add_run().add_picture(str(FIG/'srd5a2_ar_percentile_scatter_60_60.png'),width=Inches(3)); side.cell(0,1).paragraphs[0].add_run().add_picture(str(FIG/'srd5a2_ar_percentile_cutoff_transition.png'),width=Inches(3)); caption(d,'\uadf8\ub9bc 3~4. 60/60 \uae30\uc900 \uc0b0\uc810\ub3c4\uc640 cutoff \uc804\ud658 \ubd84\uc11d\uc774\ub2e4.')
+
+heading(d,'6. GNINA \ub3c4\ud0b9'); image(d,'7BW1_protein_user.png',5.8); caption(d,'\uadf8\ub9bc 5. 7BW1 \ub2e8\ubc31\uc9c8\u00b7\ub9ac\uac04\ub4dc\u00b7\uc774\uc628 \uad6c\uc870\ub2e4.'); para(d,'finasteride \uc2dc\ud5d8\uacfc \ub3d9\uc77c\ud55c box\ub780 7BW1 NDX adduct \uc88c\ud45c\ub85c \ud655\uc815\ud55c \ud0d0\uc0c9 \uc601\uc5ed\uacfc \ud06c\uae30\ub97c \ubaa8\ub4e0 \ud6c4\ubcf4\uc5d0 \uadf8\ub300\ub85c \uc7ac\uc0ac\uc6a9\ud588\ub2e4\ub294 \ub73b\uc774\ub2e4. GNINA v1.3.3, CPU 8\ucf54\uc5b4, exhaustiveness 8, seed 42, num_modes 3\ub97c \uace0\uc815\ud588\ub2e4. NADPH mechanism-based inhibition\uc740 \ubc18\uc751\uc131 \uc911\uac04\uccb4\uac00 \ud6a8\uc18c\ub97c \uc2dc\uac04 \uc758\uc874\uc801\uc774\uac70\ub098 \ube44\uac00\uc5ed\uc801\uc73c\ub85c \uc5b5\uc81c\ud558\ub294 \uac1c\ub150\uc774\ubbc0\ub85c docking score\ub9cc\uc73c\ub85c \ub3d9\uc77c \uae30\uc804\uc744 \uc8fc\uc7a5\ud560 \uc218 \uc5c6\ub2e4. 200\uac1c\ub97c affinity, CNNscore, pose \ubc0f \ud65c\uc131 \uc6b0\uc120\uc21c\uc704\ub85c \ud3c9\uac00\ud574 1\ucc28 40\uac1c\ub97c \uc120\ubcc4\ud588\ub2e4.')
+heading(d,'7. REINVENT \uc0dd\uc131 \ubc0f \uc7ac\ub3c4\ud0b9'); para(d,'1\ucc28 40\uac1c\uc5d0\uc11c \uac01 10\uac1c\uc529 \uc0c8 \uad6c\uc870\ub97c \uc0dd\uc131\ud588\ub2e4. 331\uac1c \uace0\uc720 \uad6c\uc870\uc5d0 MW, LogP, HBD, HBA, PAINS, SA, seed Tanimoto, scaffold \uc911\ubcf5 \uae30\uc900\uc744 \uc801\uc6a9\ud574 2\ucc28 45\uac1c\ub97c \ub0a8\uae30\uace0 \uc7ac\ub3c4\ud0b9\ud588\ub2e4.')
+heading(d,'8. \ud1b5\ud569 \uc21c\uc704\uc640 \ucd5c\uc885 \ud6c4\ubcf4'); para(d,'1\ucc28 40\uac1c\uc640 2\ucc28 45\uac1c\ub97c \ud1b5\ud569\ud574 \uc0c1\uc704 40\uac1c\ub97c \uc120\uc815\ud588\ub2e4.')
+with (DATA/'final_top40_integrated.csv').open(encoding='utf-8') as f: rows=list(csv.DictReader(f))[:40]
+table(d,['\uc21c\uc704','ID','\ucd9c\ucc98','affinity','CNNscore'],[[r['integrated_rank'],r['candidate_id'],'1\ucc28' if r['source']=='original_40' else '2\ucc28',r['affinity'],r['CNNscore']] for r in rows]); image(d,'integrated_top10_structures.png',6.1); caption(d,'\uadf8\ub9bc 6. \ud1b5\ud569 \uc0c1\uc704 10\uac1c \uad6c\uc870\uc640 SMILES\ub2e4.')
+heading(d,'9. \uc5f0\uad6c \uc758\uc758\uc640 \ud55c\uacc4'); para(d,'\ubb3c\uc131, \ub3c5\uc131, \uc57d\ub3d9\ud559, \ud45c\uc801 \ud65c\uc131, \uad6c\uc870 \ub2e4\uc591\uc131, docking\uacfc \uc0dd\uc131\ubaa8\ub378\uc744 \uc5f0\uacb0\ud574 \ub300\uaddc\ubaa8 \ud654\ud569\ubb3c \uacf5\uac04\uc744 \ub2e8\uacc4\uc801\uc73c\ub85c \ucd95\uc18c\ud588\ub2e4. \ud55c\uacc4\ub294 \uc608\uce21\uacfc docking\uc774 \uc2e4\ud5d8 potency\uc640 \uae30\uc804\uc744 \ubcf4\uc7a5\ud558\uc9c0 \uc54a\ub294 \uc810, ProfhEX \uc801\uc6a9 \uc2e4\ud328, \uc608\uce21 \uc6a9\ud574\ub3c4 \uc758\uc874, \ud569\uc131 \uac00\ub2a5\uc131 \uac80\ud1a0 \ubd80\uc871\uc774\ub2e4.')
+heading(d,'10. \ucc38\uace0\ubb38\ud5cc')
+for x in (ROOT/'experiment/references.txt').read_text(encoding='utf-8').splitlines():
+    if x.strip(): para(d,x)
+d.save(OUT)
