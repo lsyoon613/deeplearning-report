@@ -13,3 +13,7 @@
 | Integrated ranking and final top 40 | `integrated_original40_new45_ranking.csv`, `final_top40_integrated.csv` |
 | Top 10 structures | `report/figure/integrated_top10_structures.png` and `.csv` |
 | References | `experiment/references.txt` |
+
+## Output contract
+
+The final user-facing artifact is a `.docx` file in `report/`. Chat text is only a completion notice and must not be used as a substitute for the generated Word document.
