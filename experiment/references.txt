@@ -10,5 +10,8 @@ References used for the report
 8. ChEMBL release 37. Candidate compound source database. https://www.ebi.ac.uk/chembl/
 9. ADMET-AI documentation and model package. Used for batch ADMET prediction and DrugBank-approved percentile comparisons. https://github.com/swansonk14/admet_ai
 10. DeepPurpose documentation. The project used MPNN_CNN_BindingDB_IC50 with human UniProt P31213 (SRD5A2) and P10275 (AR) sequences. https://github.com/kexinhuang12345/DeepPurpose
+11. Piraccini BM, et al. Androgenetic alopecia: an update. Dermatology and Therapy. 2023;13:1-20. Review of follicular miniaturization, DHT/AR biology, genetic susceptibility, and the multifactorial nature of androgenetic alopecia. https://pmc.ncbi.nlm.nih.gov/articles/PMC10562178/
+12. Otberg N, et al. The Genetic Landscape of Androgenetic Alopecia: Current Knowledge and Future Perspectives. Review of polygenic susceptibility and pathways beyond androgen signaling. https://pubmed.ncbi.nlm.nih.gov/41594927/
+13. Pathogenic Mechanisms and Mechanism-Directed Therapies for Androgenetic Alopecia: Current Understanding and Future Directions. Review of DHT/AR signaling, follicular miniaturization, PGD2, oxidative stress, and other contributing pathways. https://onlinelibrary.wiley.com/doi/full/10.1155/dth/9950475
 
 Interpretation note: GNINA scores, ADMET-AI outputs, DeepPurpose outputs, and SA score are computational prioritization measures. They are not direct measurements of IC50, Ki, inhibition percentage, clinical efficacy, or mechanism-based inhibition.
