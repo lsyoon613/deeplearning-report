@@ -91,6 +91,8 @@ for par in d.paragraphs:
     for run in par.runs:
         run.font.name='맑은 고딕'; run._element.rPr.rFonts.set(qn('w:eastAsia'),'맑은 고딕')
 for tbl in d.tables:
+    if tbl is side:
+        continue
     for row_i,row in enumerate(tbl.rows):
         for cell_i,cell in enumerate(row.cells):
             cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
