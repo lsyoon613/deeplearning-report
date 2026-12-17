@@ -1,0 +1,11 @@
+run_type = "sampling"
+device = "cpu"
+json_out_config = "sampling_400.json"
+
+[parameters]
+model_file = "C:/Users/DS/deeplearning/REINVENT4/priors/mol2mol_medium_similarity.prior"
+smiles_file = "seed_40.smi"
+output_file = "sampling_400.csv"
+num_smiles = 10
+unique_molecules = true
+randomize_smiles = true

@@ -1,0 +1,14 @@
+feature,filter_rule,cutoff_low,cutoff_high,stage_remaining
+Solubility_AqSolDB,유지: value >= p05,-4.38966172,,36735
+Bioavailability_Ma,유지: value >= p05,0.382637832,,34808
+HIA_Hou,유지: value >= p05,0.18541119,,34364
+PAMPA_NCATS,유지: value >= p05,0.0149827341,,33894
+Caco2_Wang,유지: value >= p05,-6.4393277,,33186
+CYP1A2_Veith,유지: value <= p95,,0.31636154199999994,31420
+CYP2C19_Veith,유지: value <= p95,,0.47426395399999993,30459
+CYP2C9_Veith,유지: value <= p95,,0.19550136399999996,30119
+CYP2D6_Veith,유지: value <= p95,,0.28948844799999984,28967
+CYP3A4_Veith,유지: value <= p95,,0.3837579199999997,28155
+Clearance_Hepatocyte_AZ,유지: value <= p95,,93.45582759999999,27585
+Clearance_Microsome_AZ,유지: value <= p95,,71.84422799999999,27441
+Half_Life_Obach,유지: p01 <= value <= p99,-24.560485879999998,52.947645239999986,27025
