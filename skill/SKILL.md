@@ -33,3 +33,7 @@ Use this skill when the user asks for a report from this repository. Read `exper
 ## Reproducibility handoff
 
 Keep the generated report in `report/`. Cite the exact relative data/figure filename beside derived tables and figures where practical. The full ChEMBL and full ADMET tables are intentionally not committed; explain this using the note in `experiment/README.md`.
+
+## Single entry point
+
+The repository skill is executed through `skill/scripts/generate_report.py`. Do not use an ad-hoc report script in `report/`. The entry point reads the experiment archive and the figures under `report/figure`, then writes `report/example_virtual_screening_report.docx`. After generation, validate the DOCX structure and confirm that the expected section headings, 40-row final table, and required figures are present.

@@ -1,0 +1,3 @@
+from pathlib import Path
+import re
+p=Path(__file__).parents[2]/'report/rebuild_report.py'; s=p.read_text(encoding='utf-8'); s=re.sub(r"; p\(d,'38,669.*?caption\(d,'[^']+'\)", "; para(d,'\\ub3c5\\uc131 \스\\ud06c\\ub9ac\\ub2dd 후 최종 후보는 38,669개로, 직전 단계 대비 1.69%다.',11,True); image(d,'toxicity_distributions_structure_filtered.png',6.1); caption(d,'그림 1. 독성 필터 전 분포다.')", s, count=1); s=re.sub(r"; p\(d,'27,025.*?caption\(d,'[^']+'\)", "; para(d,'\\uc57d\\ub3d9\\ud559 스\\ud06c\\ub9ac\\ub2dd 후 최종 후보는 27,025개로, 직전 단계 대비 69.9%다.',11,True); image(d,'admet_final_candidates_distributions.png',6.1); caption(d,'그림 2. 약동학 및 대사 예측 분포다.')", s, count=1); p.write_text(s,encoding='utf-8')
