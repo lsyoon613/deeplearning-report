@@ -7,7 +7,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
-ROOT=Path(__file__).parents[1]
+ROOT=Path(__file__).parents[2]
 FIG=ROOT/'report'/'figure'; DATA=ROOT/'experiment'/'data'
 OUT=ROOT/'report'/'example_virtual_screening_report.docx'
 BLUE=RGBColor(31,78,121)
