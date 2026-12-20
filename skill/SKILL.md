@@ -25,6 +25,12 @@ The required topics below are content requirements, not fixed prose. The report 
 - Preserve supplied figures and include them in the section to which their filename or metadata maps. Do not create replacement figures.
 - Preserve explicit formatting requirements from the request (Korean DOCX, readable tables, consistent font/color, and a generated DOCX artifact), but do not preserve example-specific sentences, counts, filenames, molecule names, or cutoff values as constants.
 
+## Fixed presentation contract
+
+The approved example report defines the presentation template, not the scientific content. Keep these presentation properties fixed across archives: the required section order, table layouts and column roles, supplied-figure placement, Korean body text at 11 pt, section headings at 13 pt bold, title at 16 pt, captions at 9 pt, table text at 8 pt, one Korean font, one restrained blue heading/caption tone, pale-blue table headers, fixed page margins, and readable explicit table widths. Do not change font size, color, table style, or figure placement merely because the experiment values change. Adapt only the number of rows, available columns, and section wording when the archive genuinely lacks an analysis.
+
+The implementation must separate `report_schema.py` (archive loading and fixed presentation constants) from the report renderer. Scientific values and prose may not be stored in the presentation constants.
+
 ## Required report order (adaptive)
 
 1. Title, abstract/summary, and workflow flowchart.
