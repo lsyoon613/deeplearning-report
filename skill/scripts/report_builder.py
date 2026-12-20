@@ -1,6 +1,7 @@
 from pathlib import Path
 import csv
 import re
+from experiment_data import load, find_csv
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -13,6 +14,22 @@ FIG=ROOT/'report'/'figure'; DATA=ROOT/'experiment'/'data'
 OUT=ROOT/'report'/'example_virtual_screening_report.docx'
 BLUE=RGBColor(31,78,121)
 PALE=RGBColor(234,243,248)
+ARCHIVE=load()
+
+def dynamic_summary(terms, fallback):
+    hits=[]
+    for name,body in ARCHIVE['markdown'].items():
+        if any(t.lower() in (name+' '+body).lower() for t in terms): hits.append(body)
+    if hits:
+        lines=[x.strip() for x in hits[0].splitlines() if x.strip() and not x.startswith('#') and not x.startswith('|---')]
+        return ' '.join(lines[:3])[:900]
+    return fallback
+
+def dynamic_csv_summary(terms, label):
+    x=find_csv(ARCHIVE,terms)
+    if not x:return f'{label} 결과 파일이 experiment 아카이브에서 확인되지 않았다.'
+    cols=', '.join(x['fields'][:12])
+    return f'{label} 결과는 {x["name"]}에서 읽었으며, {x["rows"]:,}행과 다음 컬럼을 포함한다: {cols}.'
 
 def archive_text():
     return (ROOT/'experiment'/'README.md').read_text(encoding='utf-8', errors='replace')
@@ -117,7 +134,7 @@ def table(d,headers,rows):
 
 d=Document(); sec=d.sections[0]; sec.top_margin=Inches(.55); sec.bottom_margin=Inches(.55); sec.left_margin=Inches(.55); sec.right_margin=Inches(.55)
 titlep=d.add_paragraph(); titlep.alignment=WD_ALIGN_PARAGRAPH.CENTER; r=titlep.add_run('\ub525\ub7ec\ub2dd \uae30\ubc18 virtual screening\uc744 \uc774\uc6a9\ud55c SRD5A2 \ud6c4\ubcf4\ubb3c\uc9c8 \ubc1c\uad74'); r.bold=True; r.font.size=Pt(16); r.font.color.rgb=BLUE
-rich(d,[('RDKit\uc73c\ub85c \ubb3c\ub9ac\ud654\ud559 \uc815\ubcf4 9\uac1c\ub97c, ADMET-AI\ub85c \ub3c5\uc131 \uc608\uce21 11\uac1c\uc640 \uc57d\ub3d9\ud559 \uc608\uce21 13\uac1c\ub97c, DeepPurpose\ub85c SRD5A2\uc640 AR \ub450 \ud45c\uc801\uc758 \ud65c\uc131 \uc608\uce21\uac12\uc744 \uacc4\uc0b0\ud588\ub2e4.',False)])
+rich(d,[(dynamic_summary(['deeppurpose','admet','rdkit'],'experiment 아카이브에서 확인 가능한 계산 결과를 단계별로 통합했다.'),False)])
 workflow=archive_workflow_rows()
 table(d,['단계','스크리닝 기준','잔여 규모'],workflow or [['experiment/README.md에 workflow 기록이 없음','','']])
 

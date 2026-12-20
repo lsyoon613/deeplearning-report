@@ -52,7 +52,7 @@ Keep the generated report in `report/`. Cite the exact relative data/figure file
 
 ## Single entry point
 
-The repository skill is executed through `skill/scripts/generate_report.py`. Do not use an ad-hoc report script in `report/`. The entry point reads the experiment archive and the figures under `report/figure`, then writes `report/example_virtual_screening_report.docx`. After generation, validate the DOCX structure and confirm that the expected section headings, 40-row final table, and required figures are present.
+The repository skill is executed only through `skill/scripts/generate_report.py`. This entry point invokes the data-driven renderer and reads the experiment archive and figures under `report/figure`, then writes `report/example_virtual_screening_report.docx`. Do not invoke `report_builder.py` directly and do not use an ad-hoc report script in `report/`.
 
 ## Mandatory file output behavior
 
@@ -61,7 +61,7 @@ This is a DOCX-generation skill, not a conversational writing prompt.
 When the user asks to use this skill:
 
 1. Read the required experiment files and the supplied figures.
-2. Run `python skill/scripts/generate_report.py` from the repository root, or reproduce its behavior in the target environment.
+2. Run `python skill/scripts/generate_report.py` from the repository root, or reproduce its behavior in the target environment. Do not substitute the legacy renderer.
 3. The required deliverable is `report/example_virtual_screening_report.docx` or another explicitly named `.docx` output requested by the user.
 4. Do not replace the DOCX with a prose explanation in the chat. Do not paste the full report into the chat unless the user explicitly asks for the text instead of a Word file.
 5. If execution is unavailable, state that DOCX generation is blocked and ask for permission or a runnable environment; do not pretend that a prose answer is the generated report.
